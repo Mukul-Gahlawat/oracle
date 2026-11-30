@@ -1,0 +1,11 @@
+RELIABILITY UPDATE
+
+This full ZIP includes the previous Python detection, port 9223, Google retry,
+View Results, Return to Course Lessons and Save Progress fixes.
+
+Stop the old app before replacing its project files. Run SETUP-WINDOWS.bat,
+then START-GOOGLE.bat. Start from My Classes for cross-course navigation.
+
+A section that shows no progress after repeated visits now stops with an
+explanation instead of cycling indefinitely. Its retry count resets when the
+displayed progress increases. See VALIDATION.md for changes and testing limits.
