@@ -41,7 +41,7 @@ async def observe(page: Page, screenshot_on_demand: bool = False,
         visible_text = await page.locator("body").inner_text(timeout=3000)
     except Exception:
         visible_text = ""
-    visible_text = (visible_text or "").strip()[:8000]
+    visible_text = (visible_text or "").strip()
 
     # Loading indicator heuristics (non-fatal).
     is_loading = False
@@ -61,7 +61,7 @@ async def observe(page: Page, screenshot_on_demand: bool = False,
             snap.question_id = (qid or "").strip() or None
             qtext_loc = qroot.locator("[data-question-text]").first
             if await qtext_loc.count() > 0:
-                snap.question_text = ((await qtext_loc.inner_text()) or "").strip()[:2000]
+                snap.question_text = ((await qtext_loc.inner_text()) or "").strip()
             else:
                 # Fallback: heading inside question root.
                 for sel in ("h1, h2, h3", "legend", "p"):
@@ -69,21 +69,21 @@ async def observe(page: Page, screenshot_on_demand: bool = False,
                     if await cand.count() > 0:
                         t = ((await cand.inner_text()) or "").strip()
                         if len(t) > 3:
-                            snap.question_text = t[:2000]
+                            snap.question_text = t
                             break
             # Choices: marked choice elements first.
             opt_els = qroot.locator("[data-option-id]")
             n = await opt_els.count()
-            for i in range(min(n, 20)):
+            for i in range(n):
                 el = opt_els.nth(i)
                 oid = (await el.get_attribute("data-option-id") or "").strip() or f"opt-{i}"
-                otext = ((await el.inner_text()) or "").strip()[:500] or oid
+                otext = ((await el.inner_text()) or "").strip() or oid
                 snap.options.append(AnswerOption(option_id=oid, text=otext, control_hint=otext[:80]))
             # Round/square choice inputs inside the question block.
             if not snap.options:
                 inputs = qroot.locator("input[type='radio'], input[type='checkbox']")
                 n2 = await inputs.count()
-                for i in range(min(n2, 20)):
+                for i in range(n2):
                     el = inputs.nth(i)
                     val = (await el.get_attribute("value") or "").strip()
                     oid = val or f"opt-{i}"
@@ -99,7 +99,7 @@ async def observe(page: Page, screenshot_on_demand: bool = False,
                         pass
                     if not label:
                         label = oid
-                    snap.options.append(AnswerOption(option_id=oid, text=label[:500], control_hint=label[:80]))
+                    snap.options.append(AnswerOption(option_id=oid, text=label, control_hint=label[:80]))
     except Exception as e:  # noqa: BLE001 - reading must keep trying
         log.debug("usual question reading did not work: %s; trying the next way", e)
 
@@ -302,7 +302,7 @@ async def _generic_choice_fallback(page: Page, snap: PageSnapshot) -> None:
         n = await radios.count()
     except Exception:
         return
-    for i in range(min(n, 20)):
+    for i in range(n):
         try:
             el = radios.nth(i)
             if not await el.is_visible():
@@ -344,6 +344,6 @@ async def _generic_choice_fallback(page: Page, snap: PageSnapshot) -> None:
             if not label:
                 continue
             snap.options.append(AnswerOption(option_id=value or f"opt-{len(snap.options)}",
-                                             text=label[:500], control_hint=label[:80]))
+                                             text=label, control_hint=label[:80]))
         except Exception:
             continue

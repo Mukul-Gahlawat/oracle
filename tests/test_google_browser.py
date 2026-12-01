@@ -62,7 +62,7 @@ async def test_upload_read_and_select_locally(mode):
             if mode == "blocked":
                 html = '<body>Our systems have detected unusual traffic</body>'
             await page.context.route("https://www.google.com/**", lambda route: route.fulfill(body=html, content_type="text/html"))
-            solver = GoogleBrowserSolver(Settings())
+            solver = GoogleBrowserSolver(Settings(google_input_mode="screenshot"))
             solver.bind(page, lambda: mode == "cancelled")
             if mode == "changed":
                 q.text = "A different question"

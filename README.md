@@ -1,3 +1,7 @@
+> **New: text-only Google AI Mode.** See [TEXT-MODE-README.md](TEXT-MODE-README.md) for the input switch and setup.
+
+> **macOS:** Start with [README-MAC.md](README-MAC.md). Run SETUP-MAC.command once, then START-GOOGLE-MAC.command.
+
 # Google screenshot edition
 
 Start here: [GOOGLE-BROWSER-README.md](GOOGLE-BROWSER-README.md).

@@ -94,7 +94,7 @@ class ApprovalDialog(QDialog):
 
 
 PROVIDER_DEFAULTS: dict[str, dict[str, str]] = {
-    "google-browser": {"model": "browser-ai-mode", "base": "", "key_hint": "No API key. Sends a screenshot of your course page and question text to Google AI Mode in Chrome. English Google UI required."},
+    "google-browser": {"model": "browser-ai-mode", "base": "", "key_hint": "No API key. Sends question text or a screenshot to Google AI Mode in Chrome, according to Google input. English Google UI required."},
     # Suggested model + base URL per answer service. The key hint tells a new
     # user exactly where to get their key; mock needs none.
     "mock": {
@@ -166,6 +166,13 @@ class SetupWizard(QDialog):
         self._provider.setCurrentText(provider)
         lay.addWidget(QLabel("Provider"))
         lay.addWidget(self._provider)
+
+        self._google_input = QComboBox()
+        self._google_input.addItem("Text only — question and all choices", "text")
+        self._google_input.addItem("Screenshot + question text", "screenshot")
+        self._google_input.setCurrentIndex(1 if initial.get("GOOGLE_INPUT_MODE") == "screenshot" else 0)
+        lay.addWidget(QLabel("Google input"))
+        lay.addWidget(self._google_input)
 
         self._model = QLineEdit()
         lay.addWidget(QLabel("Model ID"))
@@ -245,6 +252,7 @@ class SetupWizard(QDialog):
         return {
             "LLM_PROVIDER": self._provider.currentText().strip(),
             "MODEL_ID": self._model.text().strip(),
+            "GOOGLE_INPUT_MODE": self._google_input.currentData(),
             "LLM_API_KEY": self._key.text().strip(),
             "LLM_API_KEYS": self._keys_extra.text().strip(),
             "LLM_BASE_URL": self._base_url(),
@@ -283,6 +291,7 @@ class SetupWizard(QDialog):
 
     def _refresh_provider_hint(self) -> None:
         name = self._provider.currentText().strip().lower()
+        self._google_input.setEnabled(name == "google-browser")
         self._key_hint.setText(PROVIDER_DEFAULTS.get(name, {}).get("key_hint", ""))
         for field in (self._model, self._key, self._keys_extra):
             field.setEnabled(name != "google-browser")

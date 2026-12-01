@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 KNOWN_KEYS: list[str] = [
-    "LLM_PROVIDER", "MODEL_ID", "LLM_API_KEY", "LLM_API_KEYS", "LLM_BASE_URL", "MOCK_SOLVER_MODE",
+    "LLM_PROVIDER", "GOOGLE_INPUT_MODE", "MODEL_ID", "LLM_API_KEY", "LLM_API_KEYS", "LLM_BASE_URL", "MOCK_SOLVER_MODE",
     "TARGET_URL", "ALLOWED_DOMAINS",
     "HEADLESS", "BROWSER_CONNECTION_MODE", "CDP_ENDPOINT",
     "NAVIGATION_TIMEOUT_MS", "ACTION_TIMEOUT_MS",
@@ -17,6 +17,7 @@ KNOWN_KEYS: list[str] = [
 
 # (key, label, kind, choices?) — kind: text|password|bool|int|combo
 FIELD_SPECS: list[tuple] = [
+    ("GOOGLE_INPUT_MODE", "Google input (text or screenshot)", "combo", ["text", "screenshot"]),
     ("LLM_PROVIDER", "Provider", "combo", ["google-browser", "mock", "gemini", "groq", "openai"]),
     ("MODEL_ID", "Model ID", "text", None),
     ("LLM_API_KEY", "API key", "password", None),
@@ -44,7 +45,7 @@ FIELD_SPECS: list[tuple] = [
 ]
 
 GROUPS: list[tuple[str, list[str]]] = [
-    ("Model", ["LLM_PROVIDER", "MODEL_ID", "LLM_API_KEY", "LLM_API_KEYS", "LLM_BASE_URL", "MOCK_SOLVER_MODE"]),
+    ("Model", ["LLM_PROVIDER", "GOOGLE_INPUT_MODE", "MODEL_ID", "LLM_API_KEY", "LLM_API_KEYS", "LLM_BASE_URL", "MOCK_SOLVER_MODE"]),
     ("Target", ["TARGET_URL", "ALLOWED_DOMAINS"]),
     ("Browser", ["HEADLESS", "BROWSER_CONNECTION_MODE", "CDP_ENDPOINT",
                  "NAVIGATION_TIMEOUT_MS", "ACTION_TIMEOUT_MS"]),
@@ -123,6 +124,9 @@ def default_browsers_path() -> Path:
     and never needs elevated rights. Normal desktop use (attaching to the
     user's own Chrome) never touches this folder.
     """
+    import sys
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Caches" / "BrowserAgent" / "ms-playwright"
     local = (os.environ.get("LOCALAPPDATA") or "").strip()
     if local:
         return Path(local) / "BrowserAgent" / "ms-playwright"

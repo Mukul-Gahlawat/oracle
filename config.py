@@ -39,6 +39,7 @@ def _parse_key_list(raw: str) -> list[str]:
 @dataclass
 class Settings:
     llm_provider: str = field(default_factory=lambda: _get_str("LLM_PROVIDER", "mock"))
+    google_input_mode: str = field(default_factory=lambda: _get_str("GOOGLE_INPUT_MODE", "text"))
     model_id: str = field(default_factory=lambda: _get_str("MODEL_ID", "mock-model"))
     api_key: str = field(default_factory=lambda: _get_str("LLM_API_KEY", ""))
     # Failover pool: LLM_API_KEYS (comma/semicolon/newline separated) plus

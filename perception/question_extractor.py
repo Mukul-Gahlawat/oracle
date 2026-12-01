@@ -44,7 +44,7 @@ def extract_apex_block(visible_text: str) -> tuple[str | None, str]:
         if CHOICES_RE.match(s) or BLOCK_STOP_RE.match(s) or FOOTER_RE.match(s):
             break
         body.append(s)
-    text = "\n".join(body).strip()[:2000]
+    text = "\n".join(body).strip()
     if not text:
         return None, ""
     return f"q{number}", text
@@ -92,7 +92,7 @@ def _classify_choice(qtext: str, n_options: int) -> QuestionType:
 
 
 MULTI_ANSWER_RE = re.compile(
-    r"choose\s+(two|three|four|five|\d+)|select\s+(two|three|four|five|\d+)\b"
+    r"select\s+all|choose\s+all|multiple answers|choose\s+(two|three|four|five|\d+)|select\s+(two|three|four|five|\d+)\b"
     r"|check\s+all\s+that\s+apply|mark\s+all\s+that\s+apply|all\s+that\s+apply",
     re.IGNORECASE)
 
@@ -119,7 +119,7 @@ def _salvage_question_line(visible: str) -> str:
         if len(s) < 10:
             continue
         if s.endswith("?") or re.match(r"^(q\d+[:.)]|question\s*\d+)", s, re.I):
-            return s[:1000]
+            return s
     return ""
 
 
